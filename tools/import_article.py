@@ -68,6 +68,8 @@ def parse(url):
     meta = {'url': url}
     if 'mp.weixin.qq.com' in url:
         m = re.search(r"msg_title = '([^']*)'", page) or re.search(r'<meta property="og:title" content="([^"]*)"', page)
+        if m and 'id="js_content"' not in page and 'picture_page_info_list: [' in page:
+            return parse_picture_post(url, page, m.group(1))
         if not m or 'id="js_content"' not in page:
             raise RuntimeError('读不到文章内容（链接可能已失效、被删除，或需要在微信里验证）')
         meta['title'] = re.sub(r'\s+', ' ', html.unescape(m.group(1))).strip()
@@ -100,6 +102,60 @@ def parse(url):
         seq = sequence(body, r'src="(?:\.\./)+([^"]+\.(?:jpe?g|png|webp))"', base)
     else:
         raise RuntimeError('目前支持微信公众号文章（mp.weixin.qq.com）、微信视频号和学校新闻网（bistu.edu.cn）')
+    return meta, seq
+
+
+WX_EMOJI = {'庆祝': '🎉', '抱拳': '🙏', '强': '👍', '鼓掌': '👏', '爱心': '❤️', '玫瑰': '🌹', '微笑': '🙂', '呲牙': '😁',
+            '偷笑': '🤭', '耶': '✌️', '握手': '🤝', '加油': '💪', '奋斗': '💪', '太阳': '☀️', '烟花': '🎆', '爆竹': '🧨',
+            '红包': '🧧', '福': '🧧', '发': '🀅', '合十': '🙏', '666': '👍', '让我看看': '👀', '哇': '😮', '愉快': '😊'}
+
+
+def js_str(s):
+    """公众号页面里 JS 单引号字符串转成普通文字（\\x0a 等转义）"""
+    s = re.sub(r'\\x([0-9a-fA-F]{2})', lambda m: chr(int(m.group(1), 16)), s)
+    s = re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1), 16)), s)
+    return html.unescape(s.replace("\\'", "'").replace('\\\\', '\\'))
+
+
+def parse_picture_post(url, page, title):
+    """公众号“图片消息”（多张图+一段文字，像小绿书）：内容不在 js_content 里，在 picture_page_info_list 等 JS 变量里"""
+    meta = {'url': url, 'title': re.sub(r'\s+', ' ', js_str(title)).strip(), 'has_video': False}
+    m = re.search(r"nick_name: '([^']*)'", page)
+    meta['source'] = (js_str(m.group(1)) if m else '微信公众号') + '微信公众号'
+    m = re.search(r"ori_create_time: '(\d+)'", page) or re.search(r"create_timestamp: '(\d+)'", page)
+    meta['date'] = datetime.datetime.fromtimestamp(int(m.group(1)), TZ).strftime('%Y-%m-%d') if m else datetime.datetime.now(TZ).strftime('%Y-%m-%d')
+    m = re.search(r"content_noencode: '((?:[^'\\]|\\.)*)'", page) or re.search(r"desc: '((?:[^'\\]|\\.)*)'", page)
+    text = js_str(m.group(1)) if m else ''
+    text = text.replace('​', '')
+    text = re.sub(r'\[([^\[\]\s]{1,4})\]', lambda k: WX_EMOJI.get(k.group(1), ''), text)  # 微信表情 [庆祝] 等
+    seq = []
+    for line in text.split('\n'):
+        line = re.sub(r'\s+', ' ', line.replace('\xa0', ' ')).strip()
+        if line:
+            seq.append({'t': line})
+    i = page.find('[', page.find('picture_page_info_list: ['))
+    depth, j = 0, i
+    while j < len(page):  # 括号配对，只取这个列表（不会扫到后面别的图）
+        c = page[j]
+        if c == "'":
+            j = page.find("'", j + 1)
+            while j > 0 and page[j - 1] == '\\':
+                j = page.find("'", j + 1)
+            if j < 0:
+                break
+        elif c == '[':
+            depth += 1
+        elif c == ']':
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    block = page[i:j + 1]
+    # 每张图的 cdn_url 后面紧跟 width/height（水印等嵌套的 cdn_url 后面没有）
+    for u in re.findall(r"cdn_url: '([^']+)',\s*width: '\d+'", block):
+        seq.append({'img': re.sub(r'/\d+\?', '/0?', js_str(u).split('#')[0])})
+    if not any('img' in e for e in seq):
+        raise RuntimeError('读不到这条图片消息里的图片（链接可能已失效或需要在微信里验证）')
     return meta, seq
 
 
