@@ -127,11 +127,12 @@ def parse_picture_post(url, page, title):
     m = re.search(r"content_noencode: '((?:[^'\\]|\\.)*)'", page) or re.search(r"desc: '((?:[^'\\]|\\.)*)'", page)
     text = js_str(m.group(1)) if m else ''
     text = text.replace('​', '')
+    text = re.sub(r'<[^>]+>', ' ', text)  # 话题标签 <a class="wx_topic_link">#快乐</a> 等 HTML 去掉，只留文字
     text = re.sub(r'\[([^\[\]\s]{1,4})\]', lambda k: WX_EMOJI.get(k.group(1), ''), text)  # 微信表情 [庆祝] 等
     seq = []
     for line in text.split('\n'):
         line = re.sub(r'\s+', ' ', line.replace('\xa0', ' ')).strip()
-        if line:
+        if line and not re.fullmatch(r'(#\S+\s*)+', line):  # 纯话题行（#快乐 #排球）不进正文
             seq.append({'t': line})
     i = page.find('[', page.find('picture_page_info_list: ['))
     depth, j = 0, i
