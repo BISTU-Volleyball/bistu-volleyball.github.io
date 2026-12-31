@@ -175,3 +175,6 @@ body { overflow-x: hidden; }
 .h-ny h3 { color: #a30012; }
 .h-ny .h-poster ul, .h-ny ul { color: #8a1c00; }
 @media (max-width: 760px) { .h-ny-band b { font-size: 20px; letter-spacing: 2px; } .h-ny-band em { border-left: 0; padding-left: 0; font-size: 14px; letter-spacing: 3px; width: 100%; } .h-ny-band { gap: 6px 14px; } .h-ny .h-poster-txt::after { font-size: 84px; } }
+.h-ny-band { position: relative; }
+.h-ny .h-event-btns .h-btn-line:first-child { background: linear-gradient(90deg, #df0017, #ef7e00); color: #fff; border-color: transparent; }
+@media (max-width: 760px) { .h-ny-band { padding: 12px 52px 14px; } .h-ny-lantern { position: absolute; top: 14px; left: 14px; width: 22px; height: 26px; } .h-ny-lantern:last-child { left: auto; right: 14px; } }
