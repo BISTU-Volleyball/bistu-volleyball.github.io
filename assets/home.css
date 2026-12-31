@@ -155,3 +155,23 @@ body { overflow-x: hidden; }
 .h-score-num { display: flex; align-items: center; gap: 6px; font-size: 40px; font-weight: 900; line-height: 1; }
 .h-score-num em { font-style: normal; opacity: .7; font-size: 30px; }
 @media (max-width: 760px) { .h-result { grid-template-columns: 1fr; } .h-score-num { font-size: 34px; } .h-score-team { font-size: 16px; } }
+
+/* 迎新年节日卡片（events 里 theme: "newyear"） */
+.h-ny { position: relative; border: 2px solid #f3c56b; box-shadow: 0 12px 36px rgba(223, 0, 23, .18); }
+.h-ny-band { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; padding: 14px 20px 16px; color: #ffe8a3; text-align: center;
+  background: radial-gradient(circle at 12% 30%, rgba(255, 214, 120, .35) 0 2px, transparent 3px), radial-gradient(circle at 86% 60%, rgba(255, 214, 120, .35) 0 2px, transparent 3px), radial-gradient(circle at 70% 20%, rgba(255, 255, 255, .25) 0 1.5px, transparent 2.5px), linear-gradient(100deg, #b5001a 0%, #df0017 45%, #ef5a00 100%); }
+.h-ny-band b { font-size: 24px; letter-spacing: 4px; text-shadow: 0 2px 0 rgba(120, 0, 10, .45); }
+.h-ny-band em { font-style: normal; font-size: 16px; letter-spacing: 6px; color: #fff; opacity: .92; border-left: 1px solid rgba(255, 232, 163, .6); padding-left: 18px; }
+.h-ny-lantern { position: relative; width: 26px; height: 30px; border-radius: 45%; background: radial-gradient(circle at 50% 40%, #ff5a3c, #c4000f 70%); box-shadow: 0 0 14px rgba(255, 190, 80, .8); animation: h-ny-swing 3s ease-in-out infinite; transform-origin: 50% -8px; }
+.h-ny-lantern::before { content: ""; position: absolute; left: 50%; top: -9px; width: 12px; height: 6px; margin-left: -6px; background: #f3c56b; border-radius: 2px; }
+.h-ny-lantern::after { content: ""; position: absolute; left: 50%; bottom: -11px; width: 3px; height: 10px; margin-left: -1.5px; background: #f3c56b; border-radius: 0 0 2px 2px; }
+.h-ny-lantern:last-child { animation-delay: -1.5s; }
+@keyframes h-ny-swing { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) { .h-ny-lantern { animation: none; } }
+.h-ny .h-poster-txt { position: relative; overflow: hidden; background: linear-gradient(135deg, #fffaf0 0%, #fff0e0 60%, #ffe4d6 100%); }
+.h-ny .h-poster-txt::after { content: "2027"; position: absolute; right: -8px; bottom: -26px; font-size: 120px; font-weight: 900; line-height: 1; color: rgba(223, 0, 23, .07); pointer-events: none; }
+.h-ny .h-poster-txt > * { position: relative; z-index: 1; }
+.h-ny .h-result-tag { background: linear-gradient(90deg, #df0017, #ef7e00); }
+.h-ny h3 { color: #a30012; }
+.h-ny .h-poster ul, .h-ny ul { color: #8a1c00; }
+@media (max-width: 760px) { .h-ny-band b { font-size: 20px; letter-spacing: 2px; } .h-ny-band em { border-left: 0; padding-left: 0; font-size: 14px; letter-spacing: 3px; width: 100%; } .h-ny-band { gap: 6px 14px; } .h-ny .h-poster-txt::after { font-size: 84px; } }

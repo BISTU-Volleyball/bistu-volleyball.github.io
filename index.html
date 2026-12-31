@@ -37,10 +37,12 @@ home: true
   {% for e in evs %}{% assign purl = e.poster | relative_url %}
   {% comment %}赛后：填了 result {a, sa, b, sb} 就显示成「比赛结果」卡片（大比分 + 现场照片 photo + 相册 photos_url）{% endcomment %}
   {% comment %}recap=true：交流回顾卡片（同结果卡片但不显示比分）{% endcomment %}{% if e.result or e.recap %}{% assign r = e.result %}{% assign pic = e.photo | default: e.poster %}{% assign gurl2 = e.photos_url | default: e.poster | relative_url %}
-  <div class="h-poster h-result">
+  {% comment %}theme="newyear"：迎新年节日样式（红金配色+灯笼+年份水印），greeting=节日标语{% endcomment %}
+  <div class="h-poster h-result{% if e.theme == 'newyear' %} h-ny{% endif %}">
+    {% if e.theme == 'newyear' %}<div class="h-ny-band"><span class="h-ny-lantern" aria-hidden="true"></span><b>{{ e.band | default: '🎉 新年快乐' }}</b>{% if e.greeting %}<em>{{ e.greeting }}</em>{% endif %}<span class="h-ny-lantern" aria-hidden="true"></span></div>{% endif %}
     <a class="h-poster-img" href="{{ gurl2 }}"><img {% include thumb-src.html src=pic %} alt="{{ e.title }}现场照片"></a>
     <div class="h-poster-txt">
-      <span class="h-poster-tag h-result-tag">{% if e.result %}比赛结果{% else %}交流回顾{% endif %}</span>
+      <span class="h-poster-tag h-result-tag">{% if e.result %}比赛结果{% elsif e.theme == 'newyear' %}迎新年 · 交流回顾{% else %}交流回顾{% endif %}</span>
       <h3>{{ e.title }}</h3>
       {% if e.result %}<div class="h-score">
         <div class="h-score-team{% if r.sa > r.sb %} win{% endif %}">{% if r.sa > r.sb %}<i>🏆</i>{% endif %}{{ r.a }}</div>
