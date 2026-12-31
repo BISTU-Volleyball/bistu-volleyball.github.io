@@ -110,5 +110,11 @@
     "button": "精彩视频评选",
     "games": "/games/2026/",
     "podium_only": true
+  },
+  "festival": {
+    "theme": "newyear",
+    "from": "2026-12-31",
+    "until": "2027-01-03",
+    "greeting": "排协给大家拜年啦 · 2027 新年快乐"
   }
 }

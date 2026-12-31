@@ -13,7 +13,11 @@ home: true
 
 <section class="h-hero">
   {% for h in heroes %}<div class="h-slide{% if forloop.first %} on{% endif %}" style="background-image: url('{{ h.src | relative_url }}'); background-position: center {{ h.pos | default: '50%' }}"></div>{% endfor %}
+  {% comment %}festival：节日装饰 {theme, from, until, greeting}，按访客北京时间 from~until（含）显示，过期自动消失无需重建{% endcomment %}{% assign F = H.festival %}
+  {% if F and F.theme == 'newyear' %}<script>(function(){var d=new Date(Date.now()+288e5).toISOString().slice(0,10);if(d>="{{ F.from }}"&&d<="{{ F.until }}")document.documentElement.classList.add('fest-ny');})();</script>
+  <div class="ny-deco" aria-hidden="true"><canvas class="ny-fw"></canvas><span class="ny-lan" style="--s: 34px"><i>新</i></span><span class="ny-lan" style="--s: 70px"><i>年</i></span></div>{% endif %}
   <div class="h-hero-in">
+    {% if F and F.theme == 'newyear' %}<div class="ny-greet">🧧 {{ F.greeting | default: '新年快乐' }}</div>{% endif %}
     <div class="h-kicker"><img class="h-emblem" src="{{ '/assets/img/logo-emblem.png' | relative_url }}" alt="排协标志">BISTU VOLLEYBALL · 成立于 2025</div>
     <h1>北京信息科技大学<br>教职工排球协会</h1>
     <p>{{ H.slogan }}</p>
@@ -202,6 +206,30 @@ home: true
     const show = k => { slides[i].classList.remove('on'); dots[i] && dots[i].classList.remove('on'); i = k; slides[i].classList.add('on'); dots[i] && dots[i].classList.add('on'); };
     let t = setInterval(() => show((i + 1) % slides.length), 6000);
     dots.forEach((d, k) => d.onclick = () => { clearInterval(t); show(k); t = setInterval(() => show((i + 1) % slides.length), 6000); });
+  }
+  // 新年烟花（仅 fest-ny 时；减少动态效果时不放；首屏不在视野内时暂停）
+  const cv = document.querySelector('.ny-fw');
+  if (cv && document.documentElement.classList.contains('fest-ny') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const cx = cv.getContext('2d'), hero = cv.parentNode;
+    let W, H, ps = [], vis = true, last = 0, raf = 0;
+    const fit = () => { const r = devicePixelRatio || 1; W = hero.clientWidth; H = hero.clientHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0); };
+    fit(); addEventListener('resize', fit);
+    const cols = ['#ffd36b', '#ffb03a', '#ff6b4a', '#fff2c4', '#ff3b3b'];
+    const burst = () => {
+      const x = W * (.45 + Math.random() * .5), y = H * (.12 + Math.random() * .3), c = cols[Math.random() * cols.length | 0], n = W < 720 ? 34 : 54;
+      for (let k = 0; k < n; k++) { const a = Math.PI * 2 * k / n, v = 1.2 + Math.random() * 2.2; ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: Math.random() < .25 ? '#fff6d8' : c }); }
+    };
+    const step = t => {
+      raf = 0; if (!vis || document.hidden) return;
+      if (t - last > 1500 + Math.random() * 1200) { burst(); last = t; }
+      cx.clearRect(0, 0, W, H);
+      ps = ps.filter(p => p.life > 0);
+      for (const p of ps) { p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .97 + .035; p.life -= .012; cx.globalAlpha = Math.max(p.life, 0); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 1.8, 0, 7); cx.fill(); }
+      raf = requestAnimationFrame(step);
+    };
+    const go = () => { if (!raf && vis && !document.hidden) raf = requestAnimationFrame(step); };
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; go(); }).observe(hero);
+    document.addEventListener('visibilitychange', go); go();
   }
   const els = document.querySelectorAll('.reveal');
   if (!('IntersectionObserver' in window)) return;
